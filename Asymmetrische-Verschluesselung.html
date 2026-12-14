@@ -309,7 +309,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest?.('.card[data-key]'),s=e.target.closest?.('[data-slot]');if(c){e.preventDefault();sel&&sel.c===c?unpick():pick(c)}else if(s){e.preventDefault();s.click()}});
 for(const w of ['anna','bert']){$('#ta-'+w).addEventListener('input',()=>comp(w));$('#send-'+w).addEventListener('click',()=>send(w))}
-function reset(){S=fresh();$('#ta-anna').value='Hi Tom! Treffen wir uns morgen um 8 in der Bibliothek?';$('#ta-bert').value='';hint('Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Tom</b> die Box öffnen kann?');unpick();render()}
+function reset(){S=fresh();$('#ta-anna').value='Hey Tom, treffen wir uns morgen um halb 8 vor dem Kino?';$('#ta-bert').value='';hint('Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Tom</b> die Box öffnen kann?');unpick();render()}
 $('#reset').addEventListener('click',reset);
 reset();
 }
