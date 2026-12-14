@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asymmetrische Verschlüsselung – Anna schreibt Bert</title>
+<meta name="claude:search" content="Interaktive Lern-App zur asymmetrischen Verschlüsselung für den Informatikunterricht. Zwei Smartphones (Anna und Bert) schicken sich Nachrichten in einer roten Box; Schüler ziehen grüne öffentliche und rote private Schlüsselkarten auf die Handys, um zu ver- und entschlüsseln. Eine Lauscherin Eve fängt die Box ab und scheitert. Auch bekannt als Public-Key-Kryptografie, Schlüsselpaar, Ende-zu-Ende-Verschlüsselung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf5,#14161b);--ink:light-dark(#1d1f24,#eceef2);--mut:light-dark(#5b6170,#a9afbd);--pan:light-dark(#fff,#1f222a);--line:light-dark(#ecdfb4,#323641);--amber:#f6b400;--g:light-dark(#2f8a35,#6fcf74);--r:light-dark(#d23a3a,#ff7b7b);--blue:light-dark(#1f33c9,#8ea0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kalam,"Comic Sans MS",cursive;line-height:1.05;margin:0}
+.g{color:var(--g);font-weight:700}.r{color:var(--r);font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--amber);color:#1d1f24;padding:22px 0 18px}
+header h1{font-size:clamp(30px,4.6vw,48px)}
+header p{margin:6px 0 12px;max-width:70ch;font-size:17px}
+.miss{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.miss li{background:#fff7d6;border:2px solid #1d1f24;border-radius:999px;padding:5px 12px 5px 8px;font-size:14px;display:flex;gap:6px;align-items:flex-start;line-height:1.35}
+.miss li .g{color:#2f8a35}.miss li .r{color:#c62f2f}
+.miss li i{flex:none;width:18px;height:18px;border:2px solid #1d1f24;border-radius:50%;margin-top:1px;background:#fff}
+.miss li.ok{background:#1d1f24;color:#fff}.miss li.ok .g{color:#8be38f}.miss li.ok .r{color:#ff9a9a}
+.miss li.ok i{background:#6fcf74;border-color:#6fcf74}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.reset{background:#1d1f24;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px}
+</style>
+<header><div class="wrap">
+<h1>Anna schreibt Bert – sicher verschlüsselt</h1>
+<p>Schreibe eine Nachricht, lege den passenden Schlüssel ein und schicke die Box los. Karten kannst du <b>ziehen</b> oder <b>antippen</b> und dann ein gestricheltes Feld antippen.</p>
+<ul class="miss" id="miss"></ul>
+<div class="hrow"><span id="prog" style="font-weight:700"></span><button class="reset" id="reset">Alles zurücksetzen</button></div>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:20px;padding:24px 16px 32px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.stage{grid-template-columns:minmax(0,1fr)}.mid{order:0}}
+.person{display:flex;flex-direction:column;align-items:center;gap:12px}
+.person h2{font-size:30px}
+.phone{width:min(330px,100%);background:#1b1d22;border-radius:38px;padding:12px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.screen{position:relative;background:#eef2f7;border-radius:28px;height:590px;display:flex;flex-direction:column;overflow:hidden;color:#1d1f24}
+.bar{display:flex;justify-content:space-between;font-size:12px;padding:8px 20px 2px;background:#1f3b73;color:#fff}
+.top{display:flex;gap:10px;align-items:center;background:#1f3b73;color:#fff;padding:6px 14px 10px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#f6b400;color:#1d1f24}
+.top b{display:block;line-height:1.1}.top small{font-size:12px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.empty{margin:auto;text-align:center;color:#6a7080;font-size:14px;padding:0 20px}
+.msg{max-width:86%;border-radius:14px;padding:8px 10px;font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:center;border:0;text-align:left;color:inherit}
+.msg p{margin:0;overflow-wrap:anywhere}
+.msg small{display:block;font-size:12px;color:#5b6170;margin-top:2px}
+.msg.out{align-self:flex-end;background:#d8f2d0}
+.msg.in{align-self:flex-start;background:#fff}
+.msg.lockd{flex-direction:column;align-items:flex-start;outline:2px solid transparent}
+.msg.lockd.sel{outline-color:#f6b400;box-shadow:0 0 0 4px rgba(246,180,0,.3)}
+.msg.dead{background:#ffe3e3}
+.msg code{font-size:11px;color:#8a2020;word-break:break-all}
+.msg .bx{flex:none}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.06)}100%{transform:none}}
+.dock{background:#fff;border-top:1px solid #d5dbe5;padding:8px 10px 10px}
+.dock h3{font-family:inherit;font-size:13px;color:#5b6170;font-weight:700;margin:0 0 4px}
+.row{display:flex;align-items:center;gap:6px}
+.plus{font-family:Kalam,cursive;font-size:28px;color:#1f33c9;font-weight:700;line-height:1}
+textarea{width:100%;font:16px/1.3 inherit;font-family:inherit;border:1px solid #c5ccd8;border-radius:12px;padding:8px 10px;resize:none;background:#f7f9fc;color:#1d1f24}
+.send{flex:1;min-height:44px;border:0;border-radius:12px;background:#1f3b73;color:#fff;font-weight:700;font-size:14px;line-height:1.15;padding:4px 8px}
+.send:disabled{background:#aab3c4}
+.toast{position:absolute;left:10px;right:10px;top:96px;background:#1d1f24;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:3}
+.toast.on{opacity:1;transform:none}
+.toast.bad{background:#a51f1f}.toast.ok{background:#22682a}
+.toast .g{color:#9df0a0}.toast .r{color:#ffc2c2}
+</style>
+<style>
+.card{position:relative;width:112px;height:72px;border-radius:8px;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;color:#1d1f24}
+.card.pub{background:#5aa35c}.card.priv{background:#f06262}
+.card i{position:absolute;left:0;right:0;top:9px;height:11px;background:repeating-linear-gradient(115deg,#3a3a3a 0 9px,#8a8a8a 9px 13px)}
+.card b{position:absolute;left:0;right:0;top:26px;height:22px;background:#dadada;color:#1f33c9;font:400 15px/22px Kalam,cursive;text-align:center}
+.card.priv b{letter-spacing:.06em}
+.card span{position:absolute;left:8px;bottom:3px;font-size:12px;font-weight:700;color:#fff}
+.card::after{content:"";position:absolute;right:6px;top:3px;width:6px;height:6px;border-radius:50%;background:#fff}
+.card.picked{transform:translateY(-6px) rotate(-3deg);box-shadow:0 0 0 3px #f6b400,0 8px 14px rgba(0,0,0,.3)}
+.card.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-6deg) scale(1.05);opacity:.92}
+.card.st{cursor:default;touch-action:auto}
+.slot{width:118px;height:78px;flex:none;border:2.5px dashed #8b93a5;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:12px;line-height:1.2;color:#5b6170;padding:4px;background:#f7f9fc;cursor:pointer}
+.slot .card{cursor:pointer}
+body.picking .slot{border-color:#f6b400;background:#fff8dc;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 5px rgba(246,180,0,.35)}}
+.shake{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.wallet{width:min(354px,100%);background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:10px 12px 12px}
+.wallet h3{font-size:20px;margin-bottom:6px}
+.wallet .cards{display:flex;flex-wrap:wrap;gap:10px}
+.wallet .cap{font-size:13px;color:var(--mut);margin:6px 0 0}
+</style>
+<main class="stage">
+  <section class="person" id="p-anna"></section>
+  <section class="mid">
+    <style>
+    .mid{display:flex;flex-direction:column;gap:16px;padding-top:44px}
+    @media(max-width:1020px){.mid{padding-top:0}}
+    .lane{position:relative;height:96px;background:var(--pan);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+    .lane::before{content:"";position:absolute;left:14px;right:14px;top:58px;border-top:3px dashed var(--mut)}
+    .lane span{position:absolute;left:0;right:0;top:6px;text-align:center;font-family:Kalam,cursive;font-size:19px}
+    .fly{position:absolute;top:30px;left:0}
+    .cloud{background:#c9def1;color:#1d1f24;border-radius:46% 54% 50% 50%/60% 55% 45% 40%;padding:26px 28px;font-family:Kalam,cursive;font-size:18px;line-height:1.35;text-align:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.05)}
+    .cloud .g{color:#2f8a35}.cloud .r{color:#d23a3a}
+    .eve{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:12px}
+    .eve h3{font-size:22px}
+    .eve p{margin:4px 0 8px;font-size:14px;color:var(--mut)}
+    .eve .row{flex-wrap:wrap}
+    .eve code{display:block;font-size:12px;word-break:break-all;color:var(--r);margin:6px 0}
+    .eve .res{font-size:14px;margin-top:8px;min-height:1.4em}
+    </style>
+    <div class="lane" id="lane"><span>Internet</span></div>
+    <div class="cloud" id="hint">Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Bert</b> die Box öffnen kann?</div>
+    <div class="eve" id="eve"></div>
+  </section>
+  <section class="person" id="p-bert"></section>
+</main>
+
+<style>
+.rules{background:var(--pan);border-top:6px solid var(--amber);border-bottom:6px solid var(--amber);padding:28px 0}
+.rules h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}
+.rules h3{font-size:24px;margin:20px 0 8px;font-weight:400}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.eq .plus,.eq .arr{font-family:Kalam,cursive;font-size:40px;color:var(--blue);font-weight:700}
+.eq .note{flex:1 1 260px;background:#c9def1;color:#1d1f24;border-radius:40px;padding:14px 22px;font-family:Kalam,cursive;font-size:17px;line-height:1.35}
+.eq .note .g{color:#2f8a35}.eq .note .r{color:#d23a3a}
+.real{padding:28px 0 48px}
+.real .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px}
+.real h3{font-size:24px;margin-bottom:4px}
+.real p{margin:0;max-width:62ch}
+</style>
+<section class="rules"><div class="wrap">
+<h2>Die Regel hinter dem Spiel</h2>
+<p style="max-width:70ch;margin:0">Jede Person hat ein <b>Schlüsselpaar</b>: einen <span class="g">öffentlichen Schlüssel</span>, den alle bekommen dürfen, und einen <span class="r">privaten Schlüssel</span>, den nur sie selbst besitzt. Was mit dem öffentlichen Schlüssel verschlossen wurde, öffnet nur der <b>zugehörige</b> private Schlüssel.</p>
+<h3>Verschlüsseln mit dem öffentlichen Schlüssel des Empfängers</h3>
+<div class="eq" id="eq1"></div>
+<h3>Entschlüsseln mit dem passenden privaten Schlüssel</h3>
+<div class="eq" id="eq2"></div>
+</div></section>
+
+<section class="real"><div class="wrap cols">
+<div><h3>Wie kommt Anna an Berts öffentlichen Schlüssel?</h3><p>Er darf veröffentlicht werden, zum Beispiel über den Server des Messengers. Das ist ungefährlich, denn mit dem öffentlichen Schlüssel kann man nur verschließen, nicht öffnen.</p></div>
+<div><h3>Warum scheitert Eve?</h3><p>Eve sieht alles, was durchs Netz geht, und hat auch alle öffentlichen Schlüssel. Der private Schlüssel aber verlässt nie Berts Handy. Ohne ihn bleibt die Box zu – Eve sieht nur Zeichensalat.</p></div>
+<div><h3>Und in echt?</h3><p>Statt Boxen und Karten sind die Schlüssel sehr große Zahlen (etwa beim Verfahren RSA), und das Verschließen ist eine Rechnung. Messenger mit Ende-zu-Ende-Verschlüsselung erledigen das automatisch im Hintergrund.</p></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const N={anna:'Anna',bert:'Bert',eve:'Eve'},G={anna:'Annas',bert:'Berts'},O={anna:'bert',bert:'anna'};
+const K={'anna-pub':{o:'anna',t:'pub'},'anna-priv':{o:'anna',t:'priv'},'bert-pub':{o:'bert',t:'pub'},'bert-priv':{o:'bert',t:'priv'}};
+const W={anna:['anna-priv','anna-pub','bert-pub'],bert:['bert-priv','bert-pub','anna-pub'],eve:['anna-pub','bert-pub']};
+const ADJ={nom:['öffentlicher','privater'],akk:['öffentlichen','privaten'],dat:['öffentlichem','privatem']};
+const kn=(k,c='nom')=>{const x=K[k];return `<span class="${x.t==='pub'?'g':'r'}">${G[x.o]} ${ADJ[c][x.t==='pub'?0:1]} Schlüssel</span>`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=[
+ ['m1','Anna verschließt mit <span class="g">Berts öffentlichem Schlüssel</span> und sendet'],
+ ['m2','Bert öffnet mit seinem <span class="r">privaten Schlüssel</span>'],
+ ['m3','Eve fängt die Box ab und versucht sie zu öffnen'],
+ ['m4','Bert antwortet Anna verschlüsselt'],
+ ['m5','Anna öffnet Berts Antwort'],
+ ['m6','Experiment: Anna nimmt ihren <em>eigenen</em> öffentlichen Schlüssel. Kann Bert öffnen?']];
+let S;
+const fresh=()=>({n:0,msgs:[],done:{},anna:{lock:null,sel:null},bert:{lock:null,sel:null},eveRes:''});
+
+const box=(locked,w=80,paper=false)=>{const c=locked?'#d50000':'#2236d6';return `<svg width="${w}" viewBox="0 0 120 82" aria-hidden="true"><rect x="4" y="4" width="112" height="20" rx="7" fill="#c62828"/><rect x="4" y="22" width="112" height="56" rx="6" fill="#e53935" stroke="#9a1010" stroke-width="2"/><rect x="4" y="22" width="112" height="4" fill="#9a1010" opacity=".5"/><rect x="34" y="16" width="9" height="12" rx="2" fill="#eee"/>${paper&&locked?'<rect x="14" y="40" width="40" height="24" rx="3" fill="#b71c1c" opacity=".55"/>':''}<rect x="66" y="30" width="44" height="30" rx="4" fill="#111"/><rect x="70" y="33" width="36" height="24" rx="2" fill="${locked?'#ffd9d9':'#dde4ff'}"/><rect x="81" y="44" width="14" height="10" rx="1.5" fill="none" stroke="${c}" stroke-width="2.2"/><path d="${locked?'M84 44v-4a4 4 0 0 1 8 0v4':'M84 44v-4a4 4 0 0 1 8 0v-1'}" transform="${locked?'':'translate(6 -2)'}" fill="none" stroke="${c}" stroke-width="2.2"/><rect x="80" y="62" width="16" height="14" rx="3" fill="#222"/><rect x="86" y="66" width="4" height="7" rx="1" fill="#555"/></svg>`};
+const paperSVG=(w=90)=>`<svg width="${w}" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 10 Q30 2 60 8 T114 6 L110 30 Q116 46 108 62 Q80 68 50 62 T6 64 Q12 44 4 30 Z" fill="#ead7a4" stroke="#a37c3b" stroke-width="2"/><text x="60" y="42" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="17" fill="#3a2a10">Nachricht</text></svg>`;
+const card=(k,h,st)=>{const x=K[k];return `<div class="card ${x.t}${st?' st':''}" ${st?'':`data-key="${k}" data-holder="${h}" tabindex="0" role="button"`} aria-label="${G[x.o]} ${x.t==='pub'?'öffentlicher':'privater'} Schlüssel"><i></i><b>${x.t==='pub'?'Öffentlich':'PRIVAT'}</b><span>${N[x.o]}</span></div>`};
+
+function cipher(t){let h=2166136261;for(const c of t+Date.now())h=Math.imul(h^c.charCodeAt(0),16777619);const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789+/#%&';let s='';const n=Math.max(16,Math.round(t.length*1.4));for(let i=0;i<n;i++){h=Math.imul(h^(h>>>13),1274126177);h^=i*2654435761;s+=A[(h>>>0)%A.length]}return s}
+
+/* static skeleton */
+for(const w of ['anna','bert']){
+ $('#p-'+w).innerHTML=`<h2>${G[w]} Handy</h2>
+ <div class="phone"><div class="screen">
+  <div class="bar"><span>8:15</span><span>5G ▮▮▮</span></div>
+  <div class="top"><div class="av">${N[O[w]][0]}</div><div><b>${N[O[w]]}</b><small>Ende-zu-Ende verschlüsselt</small></div></div>
+  <div class="chat" id="chat-${w}"></div>
+  <div class="dock" id="open-${w}" hidden></div>
+  <div class="dock"><h3>Neue Nachricht an ${N[O[w]]}</h3>
+   <textarea id="ta-${w}" rows="2" maxlength="200" placeholder="Nachricht an ${N[O[w]]} …"></textarea>
+   <div class="row" style="margin-top:6px"><span id="pv-${w}"></span><span class="plus">+</span><div class="slot" data-slot="lock" data-who="${w}" tabindex="0" id="lk-${w}"></div></div>
+   <div class="row" style="margin-top:6px"><button class="send" id="send-${w}">Verschließen &amp; senden</button></div>
+  </div>
+  <div class="toast" id="toast-${w}"></div>
+ </div></div>
+ <div class="wallet"><h3>${G[w]} Schlüsselbund</h3><div class="cards">${W[w].map(k=>card(k,w)).join('')}</div>
+ <p class="cap">Den <span class="r">privaten</span> Schlüssel hat nur ${N[w]}. ${G[O[w]]} <span class="g">öffentlichen</span> Schlüssel hat ${N[w]} vom Messenger-Server bekommen.</p></div>`;
+}
+$('#eq1').innerHTML=box(false,120)+'<span class="plus">+</span>'+card('bert-pub',0,1)+'<span class="plus">+</span>'+paperSVG(100)+'<span class="arr">⇒</span>'+box(true,120,true)+'<div class="note">Die Nachricht wurde mit <span class="g">Berts öffentlichem Schlüssel</span> verschlossen. Zum Öffnen braucht man <span class="r">Berts privaten Schlüssel</span>. Das erkennt man am <span class="r">roten Display</span>.</div>';
+$('#eq2').innerHTML=box(true,120,true)+'<span class="plus">+</span>'+card('bert-priv',0,1)+'<span class="arr">⇒</span>'+box(false,120)+'<span class="plus">+</span>'+paperSVG(100)+'<div class="note">Nur der <span class="r">private Schlüssel</span>, der zum verwendeten öffentlichen Schlüssel <b>gehört</b>, öffnet die Box. Ein anderer Schlüssel passt nicht.</div>';
+
+/* rendering */
+function incoming(w){return S.msgs.filter(m=>m.to===w&&m.arrived)}
+function render(){
+ for(const w of ['anna','bert']){
+  const st=S[w],inc=incoming(w).filter(m=>!m.open&&!m.dead);
+  if(!inc.some(m=>m.id===st.sel))st.sel=inc.length?inc[inc.length-1].id:null;
+  const list=S.msgs.filter(m=>m.from===w||(m.to===w&&m.arrived));
+  const chat=$('#chat-'+w);
+  chat.innerHTML=list.length?list.map(m=>{
+   if(m.from===w)return `<div class="msg out"><span class="bx">${box(true,52,true)}</span><div><p>${esc(m.text)}</p><small>verschlossen mit ${kn(m.lock,'dat')}</small></div></div>`;
+   if(m.open)return `<div class="msg in${m.fresh?' pop':''}"><span class="bx">${box(false,52)}</span><div><p>${esc(m.text)}</p><small>geöffnet mit ${kn(w+'-priv','dat')}</small></div></div>`;
+   if(m.dead)return `<div class="msg in dead lockd">${box(true,80,true)}<code>${esc(m.c)}</code><small>Unlesbar: mit ${kn(m.lock,'dat')} verschlossen.</small></div>`;
+   return `<button class="msg in lockd${m.id===st.sel?' sel':''}" data-msg="${m.id}" data-who="${w}">${box(true,80,true)}<code>${esc(m.c)}</code><small>Verschlossene Box von ${N[m.from]}${inc.length>1?' – antippen zum Auswählen':''}</small></button>`;
+  }).join(''):`<div class="empty">Noch keine Nachrichten.<br>${w==='anna'?'Schreib Bert etwas!':'Warte auf Annas Box – oder schreib selbst.'}</div>`;
+  S.msgs.forEach(m=>m.fresh=false);
+  chat.scrollTop=chat.scrollHeight;
+  const od=$('#open-'+w);
+  od.hidden=!st.sel;
+  if(st.sel)od.innerHTML=`<h3>Box öffnen – Schlüssel einlegen</h3><div class="row">${box(true,70,true)}<span class="plus">+</span><div class="slot" data-slot="open" data-who="${w}" tabindex="0">Schlüssel zum Öffnen hier ablegen</div></div>`;
+  comp(w);
+ }
+ const last=S.msgs[S.msgs.length-1];
+ $('#eve').innerHTML=`<h3>Eve, die Lauscherin</h3><p>Eve liest alles mit, was durchs Netz geht, und kennt alle öffentlichen Schlüssel.</p>
+ ${last?`<div class="row">${box(true,70,true)}<span class="plus">+</span><div class="slot" data-slot="eve" data-who="eve" tabindex="0">Eves Versuch: Schlüssel hier ablegen</div></div><code>Abgefangen (${N[last.from]} → ${N[last.to]}): ${esc(last.c)}</code>`:'<p><i>Noch nichts abgefangen.</i></p>'}
+ <div class="cards" style="display:flex;gap:10px;flex-wrap:wrap">${W.eve.map(k=>card(k,'eve')).join('')}</div>
+ <div class="res">${S.eveRes}</div>`;
+ $('#miss').innerHTML=M.map(([id,t])=>`<li class="${S.done[id]?'ok':''}"><i></i><span>${t}</span></li>`).join('');
+ const d=Object.keys(S.done).length;$('#prog').textContent=d===M.length?'Alle Aufträge geschafft – stark!':`${d} von ${M.length} Aufträgen erledigt`;
+}
+function comp(w){
+ const t=$('#ta-'+w).value.trim(),st=S[w];
+ $('#pv-'+w).innerHTML=`<span style="display:inline-flex;align-items:center">${box(false,62)}${t?paperSVG(46):''}</span>`;
+ $('#lk-'+w).innerHTML=st.lock?card(st.lock,w,1):'Schlüssel zum Verschließen hier ablegen';
+ $('#send-'+w).disabled=!(t&&st.lock);
+}
+
+/* feedback */
+const timers={};
+function toast(w,html,tone){if(w==='eve'){S.eveRes=html;render();return}const el=$('#toast-'+w);el.innerHTML=html;el.className='toast on '+(tone||'');clearTimeout(timers[w]);timers[w]=setTimeout(()=>el.className='toast',4200)}
+const hint=h=>$('#hint').innerHTML=h;
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function done(id){S.done[id]=1}
+
+/* actions */
+function act(kind,who,key,holder,slot){
+ const k=K[key];
+ if(holder!==who){shake(slot);toast(who,`${N[who]} besitzt diese Karte nicht. Jede Person kann nur Schlüssel aus ihrem eigenen Schlüsselbund benutzen.`,'bad');return}
+ if(kind==='lock'){
+  if(k.t==='priv'){shake(slot);toast(who,`Der <span class="r">private Schlüssel</span> bleibt geheim und dient nur zum <b>Öffnen</b>. Zum Verschließen brauchst du einen <span class="g">öffentlichen Schlüssel</span>.`,'bad');return}
+  S[who].lock=key;comp(who);toast(who,`${kn(key)} liegt bereit. Jetzt „Verschließen &amp; senden“.`);return}
+ if(kind==='eve'){
+  const m=S.msgs[S.msgs.length-1];done('m3');
+  S.eveRes=`<span class="r">Eve scheitert!</span> Mit ${kn(key,'dat')} geht die Box nicht auf. Öffnen könnte sie nur ${kn(K[m.lock].o+'-priv')} – und den hat Eve nicht.`;
+  hint(`Öffentliche Schlüssel darf jeder haben – auch Eve. Sie helfen ihr aber nicht: <span class="g">öffentliche Schlüssel</span> verschließen nur. Öffnen kann allein der passende <span class="r">private Schlüssel</span>.`);
+  render();shake($('[data-slot=eve]'));return}
+ /* open */
+ const m=S.msgs.find(x=>x.id===S[who].sel);
+ if(!m)return;
+ if(k.t==='pub'){shake(slot);toast(who,`Ein <span class="g">öffentlicher Schlüssel</span> öffnet keine Box – den kann ja jeder haben, auch Eve! Probier einen anderen.`,'bad');return}
+ if(K[m.lock].o===k.o){
+  m.open=true;m.fresh=true;S[who].sel=null;
+  if(who==='bert')done('m2');else done('m5');
+  render();toast(who,`Geöffnet! ${kn(key)} passt zu ${kn(m.lock,'dat')}.`,'ok');
+  hint(`Die Box war mit ${kn(m.lock,'dat')} verschlossen. Der zugehörige ${kn(key)} hat sie geöffnet. Das Display ist wieder <span style="color:#2236d6;font-weight:700">blau</span>.${S.done.m4?'':(who==='bert'?' Jetzt kann Bert antworten – mit welchem Schlüssel?':'')}`);
+  return}
+ m.dead=true;if(m.lock==='anna-pub'&&who==='bert')done('m6');
+ render();
+ toast(who,`Passt nicht! Die Box ist mit ${kn(m.lock,'dat')} verschlossen.`,'bad');
+ hint(`Die Box wurde mit ${kn(m.lock,'dat')} verschlossen. Öffnen kann sie nur ${kn(K[m.lock].o+'-priv')} – und den hat nur ${N[K[m.lock].o]}. ${N[m.from]} hätte ${kn(m.to+'-pub','akk')} nehmen müssen.`);
+}
+function send(w){
+ const ta=$('#ta-'+w),t=ta.value.trim(),st=S[w];
+ if(!t||!st.lock)return;
+ const to=O[w],m={id:++S.n,from:w,to,text:t,lock:st.lock,c:cipher(t),arrived:false};
+ S.msgs.push(m);ta.value='';st.lock=null;S.eveRes='';
+ if(w==='anna'&&m.lock==='bert-pub')done('m1');
+ if(w==='bert'&&m.lock==='anna-pub')done('m4');
+ hint(m.lock===to+'-pub'
+  ?`Die Nachricht wurde mit ${kn(m.lock,'dat')} verschlossen. Öffnen kann sie nur ${kn(to+'-priv')} – und den hat nur ${N[to]}. Das <span class="r">rote Display</span> zeigt: verschlossen.`
+  :`Achtung: ${N[w]} hat ${kn(m.lock,'akk')} benutzt. Öffnen könnte die Box nur ${kn(w+'-priv')}. Ob ${N[to]} das schafft?`);
+ render();fly(w,()=>{m.arrived=true;render();toast(to,`Neue verschlossene Box von ${N[w]}!`)});
+}
+function fly(w,cb){
+ const lane=$('#lane'),f=document.createElement('div');f.className='fly';f.innerHTML=box(true,56,true);lane.append(f);
+ const d=lane.clientWidth-60,a=w==='anna'?[4,d]:[d,4];
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(reduce||!f.animate){f.remove();cb();return}
+ f.animate([{transform:`translateX(${a[0]}px)`},{transform:`translateX(${(a[0]+a[1])/2}px) translateY(-14px)`},{transform:`translateX(${a[1]}px)`}],{duration:1300,easing:'ease-in-out'}).onfinish=()=>{f.remove();cb()};
+}
+
+/* picking & dragging */
+let sel=null,drag=null;
+function pick(c){unpick();sel={key:c.dataset.key,holder:c.dataset.holder,c};c.classList.add('picked');document.body.classList.add('picking')}
+function unpick(){if(sel)sel.c.classList.remove('picked');sel=null;document.body.classList.remove('picking')}
+function drop(slot){if(!sel)return false;const {key,holder}=sel;unpick();act(slot.dataset.slot,slot.dataset.who,key,holder,slot);return true}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.card[data-key]');if(!c)return;drag={c,x:e.clientX,y:e.clientY,g:null}});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.g=drag.c.cloneNode(true);drag.g.classList.add('ghost');drag.g.classList.remove('picked');document.body.append(drag.g);pick(drag.c)}if(drag.g){drag.g.style.left=e.clientX-56+'px';drag.g.style.top=e.clientY-36+'px'}});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.g){d.g.remove();const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');if(!s||!drop(s))unpick()}else{sel&&sel.c===d.c?unpick():pick(d.c)}});
+document.addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=null;unpick()});
+document.addEventListener('click',e=>{
+ if(e.target.closest('.card[data-key]'))return;
+ const s=e.target.closest('[data-slot]');
+ if(s){if(sel)drop(s);else if(s.dataset.slot==='lock'&&S[s.dataset.who].lock){S[s.dataset.who].lock=null;comp(s.dataset.who)}else toast(s.dataset.who,'Wähle zuerst eine Schlüsselkarte aus deinem Schlüsselbund (antippen oder ziehen).');return}
+ const m=e.target.closest('[data-msg]');if(m){S[m.dataset.who].sel=+m.dataset.msg;render();return}
+ if(sel&&!e.target.closest('.wallet,.eve'))unpick();
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest?.('.card[data-key]'),s=e.target.closest?.('[data-slot]');if(c){e.preventDefault();sel&&sel.c===c?unpick():pick(c)}else if(s){e.preventDefault();s.click()}});
+for(const w of ['anna','bert']){$('#ta-'+w).addEventListener('input',()=>comp(w));$('#send-'+w).addEventListener('click',()=>send(w))}
+function reset(){S=fresh();$('#ta-anna').value='Hi Bert! Treffen wir uns morgen um 8 in der Bibliothek?';$('#ta-bert').value='';hint('Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Bert</b> die Box öffnen kann?');unpick();render()}
+$('#reset').addEventListener('click',reset);
+reset();
+}
+</script>
+</body>
+</html>
