@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asymmetrische Verschlüsselung – Anna schreibt Tom</title>
-<meta name="claude:search" content="Interaktive Lern-App zur asymmetrischen Verschlüsselung für den Informatikunterricht. Zwei Smartphones (Anna und Tom) schicken sich Nachrichten in einer roten Box; Schüler ziehen grüne öffentliche und rote private Schlüsselkarten auf die Handys, um zu ver- und entschlüsseln. Eine Lauscherin Eve fängt die Box ab und scheitert. Auch bekannt als Public-Key-Kryptografie, Schlüsselpaar, Ende-zu-Ende-Verschlüsselung.">
+<meta name="claude:search" content="Interaktive Lern-App zur asymmetrischen Verschlüsselung für den Informatikunterricht. Zwei Smartphones (Anna und Tom) schicken sich Nachrichten in einer roten Box; Schüler ziehen grüne öffentliche und rote private Schlüsselkarten auf die Handys, um zu ver- und entschlüsseln. Eine Lauscherin Eva fängt die Box ab und scheitert. Auch bekannt als Public-Key-Kryptografie, Schlüsselpaar, Ende-zu-Ende-Verschlüsselung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -151,14 +151,14 @@ body.picking .slot{border-color:#f6b400;background:#fff8dc;animation:pulse 1s in
 
 <section class="real"><div class="wrap cols">
 <div><h3>Wie kommt Anna an Toms öffentlichen Schlüssel?</h3><p>Er darf veröffentlicht werden, zum Beispiel über den Server des Messengers. Das ist ungefährlich, denn mit dem öffentlichen Schlüssel kann man nur verschließen, nicht öffnen.</p></div>
-<div><h3>Warum scheitert Eve?</h3><p>Eve sieht alles, was durchs Netz geht, und hat auch alle öffentlichen Schlüssel. Der private Schlüssel aber verlässt nie Toms Handy. Ohne ihn bleibt die Box zu – Eve sieht nur Zeichensalat.</p></div>
+<div><h3>Warum scheitert Eva?</h3><p>Eva sieht alles, was durchs Netz geht, und hat auch alle öffentlichen Schlüssel. Der private Schlüssel aber verlässt nie Toms Handy. Ohne ihn bleibt die Box zu – Eva sieht nur Zeichensalat.</p></div>
 <div><h3>Und in echt?</h3><p>Statt Boxen und Karten sind die Schlüssel sehr große Zahlen (etwa beim Verfahren RSA), und das Verschließen ist eine Rechnung. Messenger mit Ende-zu-Ende-Verschlüsselung erledigen das automatisch im Hintergrund.</p></div>
 </div></section>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const N={anna:'Anna',bert:'Tom',eve:'Eve'},G={anna:'Annas',bert:'Toms'},O={anna:'bert',bert:'anna'};
+const N={anna:'Anna',bert:'Tom',eve:'Eva'},G={anna:'Annas',bert:'Toms'},O={anna:'bert',bert:'anna'};
 const K={'anna-pub':{o:'anna',t:'pub'},'anna-priv':{o:'anna',t:'priv'},'bert-pub':{o:'bert',t:'pub'},'bert-priv':{o:'bert',t:'priv'}};
 const W={anna:['anna-priv','anna-pub','bert-pub'],bert:['bert-priv','bert-pub','anna-pub'],eve:['anna-pub','bert-pub']};
 const ADJ={nom:['öffentlicher','privater'],akk:['öffentlichen','privaten'],dat:['öffentlichem','privatem']};
@@ -167,7 +167,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const M=[
  ['m1','Anna verschließt mit <span class="g">Toms öffentlichem Schlüssel</span> und sendet'],
  ['m2','Tom öffnet mit seinem <span class="r">privaten Schlüssel</span>'],
- ['m3','Eve fängt die Box ab und versucht sie zu öffnen'],
+ ['m3','Eva fängt die Box ab und versucht sie zu öffnen'],
  ['m4','Tom antwortet Anna verschlüsselt'],
  ['m5','Anna öffnet Toms Antwort'],
  ['m6','Experiment: Anna nimmt ihren <em>eigenen</em> öffentlichen Schlüssel. Kann Tom öffnen?']];
@@ -223,8 +223,8 @@ function render(){
   comp(w);
  }
  const last=S.msgs[S.msgs.length-1];
- $('#eve').innerHTML=`<h3>Eve, die Lauscherin</h3><p>Eve liest alles mit, was durchs Netz geht, und kennt alle öffentlichen Schlüssel.</p>
- ${last?`<div class="row">${box(true,70,true)}<span class="plus">+</span><div class="slot" data-slot="eve" data-who="eve" tabindex="0">Eves Versuch: Schlüssel hier ablegen</div></div><code>Abgefangen (${N[last.from]} → ${N[last.to]}): ${esc(last.c)}</code>`:'<p><i>Noch nichts abgefangen.</i></p>'}
+ $('#eve').innerHTML=`<h3>Eva, die Lauscherin</h3><p>Eva liest alles mit, was durchs Netz geht, und kennt alle öffentlichen Schlüssel.</p>
+ ${last?`<div class="row">${box(true,70,true)}<span class="plus">+</span><div class="slot" data-slot="eve" data-who="eve" tabindex="0">Evas Versuch: Schlüssel hier ablegen</div></div><code>Abgefangen (${N[last.from]} → ${N[last.to]}): ${esc(last.c)}</code>`:'<p><i>Noch nichts abgefangen.</i></p>'}
  <div class="cards" style="display:flex;gap:10px;flex-wrap:wrap">${W.eve.map(k=>card(k,'eve')).join('')}</div>
  <div class="res">${S.eveRes}</div>`;
  $('#miss').innerHTML=M.map(([id,t])=>`<li class="${S.done[id]?'ok':''}"><i></i><span>${t}</span></li>`).join('');
@@ -253,13 +253,13 @@ function act(kind,who,key,holder,slot){
   S[who].lock=key;comp(who);toast(who,`${kn(key)} liegt bereit. Jetzt „Verschließen &amp; senden“.`);return}
  if(kind==='eve'){
   const m=S.msgs[S.msgs.length-1];done('m3');
-  S.eveRes=`<span class="r">Eve scheitert!</span> Mit ${kn(key,'dat')} geht die Box nicht auf. Öffnen könnte sie nur ${kn(K[m.lock].o+'-priv')} – und den hat Eve nicht.`;
-  hint(`Öffentliche Schlüssel darf jeder haben – auch Eve. Sie helfen ihr aber nicht: <span class="g">öffentliche Schlüssel</span> verschließen nur. Öffnen kann allein der passende <span class="r">private Schlüssel</span>.`);
+  S.eveRes=`<span class="r">Eva scheitert!</span> Mit ${kn(key,'dat')} geht die Box nicht auf. Öffnen könnte sie nur ${kn(K[m.lock].o+'-priv')} – und den hat Eva nicht.`;
+  hint(`Öffentliche Schlüssel darf jeder haben – auch Eva. Sie helfen ihr aber nicht: <span class="g">öffentliche Schlüssel</span> verschließen nur. Öffnen kann allein der passende <span class="r">private Schlüssel</span>.`);
   render();shake($('[data-slot=eve]'));return}
  /* open */
  const m=S.msgs.find(x=>x.id===S[who].sel);
  if(!m)return;
- if(k.t==='pub'){shake(slot);toast(who,`Ein <span class="g">öffentlicher Schlüssel</span> öffnet keine Box – den kann ja jeder haben, auch Eve! Probier einen anderen.`,'bad');return}
+ if(k.t==='pub'){shake(slot);toast(who,`Ein <span class="g">öffentlicher Schlüssel</span> öffnet keine Box – den kann ja jeder haben, auch Eva! Probier einen anderen.`,'bad');return}
  if(K[m.lock].o===k.o){
   m.open=true;m.fresh=true;S[who].sel=null;
   if(who==='bert')done('m2');else done('m5');
