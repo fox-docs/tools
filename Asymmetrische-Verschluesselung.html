@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Asymmetrische Verschlüsselung – Anna schreibt Bert</title>
-<meta name="claude:search" content="Interaktive Lern-App zur asymmetrischen Verschlüsselung für den Informatikunterricht. Zwei Smartphones (Anna und Bert) schicken sich Nachrichten in einer roten Box; Schüler ziehen grüne öffentliche und rote private Schlüsselkarten auf die Handys, um zu ver- und entschlüsseln. Eine Lauscherin Eve fängt die Box ab und scheitert. Auch bekannt als Public-Key-Kryptografie, Schlüsselpaar, Ende-zu-Ende-Verschlüsselung.">
+<title>Asymmetrische Verschlüsselung – Anna schreibt Tom</title>
+<meta name="claude:search" content="Interaktive Lern-App zur asymmetrischen Verschlüsselung für den Informatikunterricht. Zwei Smartphones (Anna und Tom) schicken sich Nachrichten in einer roten Box; Schüler ziehen grüne öffentliche und rote private Schlüsselkarten auf die Handys, um zu ver- und entschlüsseln. Eine Lauscherin Eve fängt die Box ab und scheitert. Auch bekannt als Public-Key-Kryptografie, Schlüsselpaar, Ende-zu-Ende-Verschlüsselung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ header p{margin:6px 0 12px;max-width:70ch;font-size:17px}
 .reset{background:#1d1f24;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px}
 </style>
 <header><div class="wrap">
-<h1>Anna schreibt Bert – sicher verschlüsselt</h1>
+<h1>Anna schreibt Tom – sicher verschlüsselt</h1>
 <p>Schreibe eine Nachricht, lege den passenden Schlüssel ein und schicke die Box los. Karten kannst du <b>ziehen</b> oder <b>antippen</b> und dann ein gestricheltes Feld antippen.</p>
 <ul class="miss" id="miss"></ul>
 <div class="hrow"><span id="prog" style="font-weight:700"></span><button class="reset" id="reset">Alles zurücksetzen</button></div>
@@ -121,7 +121,7 @@ body.picking .slot{border-color:#f6b400;background:#fff8dc;animation:pulse 1s in
     .eve .res{font-size:14px;margin-top:8px;min-height:1.4em}
     </style>
     <div class="lane" id="lane"><span>Internet</span></div>
-    <div class="cloud" id="hint">Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Bert</b> die Box öffnen kann?</div>
+    <div class="cloud" id="hint">Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Tom</b> die Box öffnen kann?</div>
     <div class="eve" id="eve"></div>
   </section>
   <section class="person" id="p-bert"></section>
@@ -150,27 +150,27 @@ body.picking .slot{border-color:#f6b400;background:#fff8dc;animation:pulse 1s in
 </div></section>
 
 <section class="real"><div class="wrap cols">
-<div><h3>Wie kommt Anna an Berts öffentlichen Schlüssel?</h3><p>Er darf veröffentlicht werden, zum Beispiel über den Server des Messengers. Das ist ungefährlich, denn mit dem öffentlichen Schlüssel kann man nur verschließen, nicht öffnen.</p></div>
-<div><h3>Warum scheitert Eve?</h3><p>Eve sieht alles, was durchs Netz geht, und hat auch alle öffentlichen Schlüssel. Der private Schlüssel aber verlässt nie Berts Handy. Ohne ihn bleibt die Box zu – Eve sieht nur Zeichensalat.</p></div>
+<div><h3>Wie kommt Anna an Toms öffentlichen Schlüssel?</h3><p>Er darf veröffentlicht werden, zum Beispiel über den Server des Messengers. Das ist ungefährlich, denn mit dem öffentlichen Schlüssel kann man nur verschließen, nicht öffnen.</p></div>
+<div><h3>Warum scheitert Eve?</h3><p>Eve sieht alles, was durchs Netz geht, und hat auch alle öffentlichen Schlüssel. Der private Schlüssel aber verlässt nie Toms Handy. Ohne ihn bleibt die Box zu – Eve sieht nur Zeichensalat.</p></div>
 <div><h3>Und in echt?</h3><p>Statt Boxen und Karten sind die Schlüssel sehr große Zahlen (etwa beim Verfahren RSA), und das Verschließen ist eine Rechnung. Messenger mit Ende-zu-Ende-Verschlüsselung erledigen das automatisch im Hintergrund.</p></div>
 </div></section>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const N={anna:'Anna',bert:'Bert',eve:'Eve'},G={anna:'Annas',bert:'Berts'},O={anna:'bert',bert:'anna'};
+const N={anna:'Anna',bert:'Tom',eve:'Eve'},G={anna:'Annas',bert:'Toms'},O={anna:'bert',bert:'anna'};
 const K={'anna-pub':{o:'anna',t:'pub'},'anna-priv':{o:'anna',t:'priv'},'bert-pub':{o:'bert',t:'pub'},'bert-priv':{o:'bert',t:'priv'}};
 const W={anna:['anna-priv','anna-pub','bert-pub'],bert:['bert-priv','bert-pub','anna-pub'],eve:['anna-pub','bert-pub']};
 const ADJ={nom:['öffentlicher','privater'],akk:['öffentlichen','privaten'],dat:['öffentlichem','privatem']};
 const kn=(k,c='nom')=>{const x=K[k];return `<span class="${x.t==='pub'?'g':'r'}">${G[x.o]} ${ADJ[c][x.t==='pub'?0:1]} Schlüssel</span>`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=[
- ['m1','Anna verschließt mit <span class="g">Berts öffentlichem Schlüssel</span> und sendet'],
- ['m2','Bert öffnet mit seinem <span class="r">privaten Schlüssel</span>'],
+ ['m1','Anna verschließt mit <span class="g">Toms öffentlichem Schlüssel</span> und sendet'],
+ ['m2','Tom öffnet mit seinem <span class="r">privaten Schlüssel</span>'],
  ['m3','Eve fängt die Box ab und versucht sie zu öffnen'],
- ['m4','Bert antwortet Anna verschlüsselt'],
- ['m5','Anna öffnet Berts Antwort'],
- ['m6','Experiment: Anna nimmt ihren <em>eigenen</em> öffentlichen Schlüssel. Kann Bert öffnen?']];
+ ['m4','Tom antwortet Anna verschlüsselt'],
+ ['m5','Anna öffnet Toms Antwort'],
+ ['m6','Experiment: Anna nimmt ihren <em>eigenen</em> öffentlichen Schlüssel. Kann Tom öffnen?']];
 let S;
 const fresh=()=>({n:0,msgs:[],done:{},anna:{lock:null,sel:null},bert:{lock:null,sel:null},eveRes:''});
 
@@ -198,7 +198,7 @@ for(const w of ['anna','bert']){
  <div class="wallet"><h3>${G[w]} Schlüsselbund</h3><div class="cards">${W[w].map(k=>card(k,w)).join('')}</div>
  <p class="cap">Den <span class="r">privaten</span> Schlüssel hat nur ${N[w]}. ${G[O[w]]} <span class="g">öffentlichen</span> Schlüssel hat ${N[w]} vom Messenger-Server bekommen.</p></div>`;
 }
-$('#eq1').innerHTML=box(false,120)+'<span class="plus">+</span>'+card('bert-pub',0,1)+'<span class="plus">+</span>'+paperSVG(100)+'<span class="arr">⇒</span>'+box(true,120,true)+'<div class="note">Die Nachricht wurde mit <span class="g">Berts öffentlichem Schlüssel</span> verschlossen. Zum Öffnen braucht man <span class="r">Berts privaten Schlüssel</span>. Das erkennt man am <span class="r">roten Display</span>.</div>';
+$('#eq1').innerHTML=box(false,120)+'<span class="plus">+</span>'+card('bert-pub',0,1)+'<span class="plus">+</span>'+paperSVG(100)+'<span class="arr">⇒</span>'+box(true,120,true)+'<div class="note">Die Nachricht wurde mit <span class="g">Toms öffentlichem Schlüssel</span> verschlossen. Zum Öffnen braucht man <span class="r">Toms privaten Schlüssel</span>. Das erkennt man am <span class="r">roten Display</span>.</div>';
 $('#eq2').innerHTML=box(true,120,true)+'<span class="plus">+</span>'+card('bert-priv',0,1)+'<span class="arr">⇒</span>'+box(false,120)+'<span class="plus">+</span>'+paperSVG(100)+'<div class="note">Nur der <span class="r">private Schlüssel</span>, der zum verwendeten öffentlichen Schlüssel <b>gehört</b>, öffnet die Box. Ein anderer Schlüssel passt nicht.</div>';
 
 /* rendering */
@@ -214,7 +214,7 @@ function render(){
    if(m.open)return `<div class="msg in${m.fresh?' pop':''}"><span class="bx">${box(false,52)}</span><div><p>${esc(m.text)}</p><small>geöffnet mit ${kn(w+'-priv','dat')}</small></div></div>`;
    if(m.dead)return `<div class="msg in dead lockd">${box(true,80,true)}<code>${esc(m.c)}</code><small>Unlesbar: mit ${kn(m.lock,'dat')} verschlossen.</small></div>`;
    return `<button class="msg in lockd${m.id===st.sel?' sel':''}" data-msg="${m.id}" data-who="${w}">${box(true,80,true)}<code>${esc(m.c)}</code><small>Verschlossene Box von ${N[m.from]}${inc.length>1?' – antippen zum Auswählen':''}</small></button>`;
-  }).join(''):`<div class="empty">Noch keine Nachrichten.<br>${w==='anna'?'Schreib Bert etwas!':'Warte auf Annas Box – oder schreib selbst.'}</div>`;
+  }).join(''):`<div class="empty">Noch keine Nachrichten.<br>${w==='anna'?'Schreib Tom etwas!':'Warte auf Annas Box – oder schreib selbst.'}</div>`;
   S.msgs.forEach(m=>m.fresh=false);
   chat.scrollTop=chat.scrollHeight;
   const od=$('#open-'+w);
@@ -264,7 +264,7 @@ function act(kind,who,key,holder,slot){
   m.open=true;m.fresh=true;S[who].sel=null;
   if(who==='bert')done('m2');else done('m5');
   render();toast(who,`Geöffnet! ${kn(key)} passt zu ${kn(m.lock,'dat')}.`,'ok');
-  hint(`Die Box war mit ${kn(m.lock,'dat')} verschlossen. Der zugehörige ${kn(key)} hat sie geöffnet. Das Display ist wieder <span style="color:#2236d6;font-weight:700">blau</span>.${S.done.m4?'':(who==='bert'?' Jetzt kann Bert antworten – mit welchem Schlüssel?':'')}`);
+  hint(`Die Box war mit ${kn(m.lock,'dat')} verschlossen. Der zugehörige ${kn(key)} hat sie geöffnet. Das Display ist wieder <span style="color:#2236d6;font-weight:700">blau</span>.${S.done.m4?'':(who==='bert'?' Jetzt kann Tom antworten – mit welchem Schlüssel?':'')}`);
   return}
  m.dead=true;if(m.lock==='anna-pub'&&who==='bert')done('m6');
  render();
@@ -309,7 +309,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest?.('.card[data-key]'),s=e.target.closest?.('[data-slot]');if(c){e.preventDefault();sel&&sel.c===c?unpick():pick(c)}else if(s){e.preventDefault();s.click()}});
 for(const w of ['anna','bert']){$('#ta-'+w).addEventListener('input',()=>comp(w));$('#send-'+w).addEventListener('click',()=>send(w))}
-function reset(){S=fresh();$('#ta-anna').value='Hi Bert! Treffen wir uns morgen um 8 in der Bibliothek?';$('#ta-bert').value='';hint('Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Bert</b> die Box öffnen kann?');unpick();render()}
+function reset(){S=fresh();$('#ta-anna').value='Hi Tom! Treffen wir uns morgen um 8 in der Bibliothek?';$('#ta-bert').value='';hint('Tipp: Anna hat schon eine Nachricht geschrieben. Welche Schlüsselkarte muss sie einlegen, damit <b>nur Tom</b> die Box öffnen kann?');unpick();render()}
 $('#reset').addEventListener('click',reset);
 reset();
 }
