@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informatik – Tools für den Unterricht</title>
+<meta name="description" content="Übersicht über interaktive Werkzeuge und Lernspiele für den Informatikunterricht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f4f2ee,#121416);
+  --card:light-dark(#ffffff,#1b1f23);
+  --ink:light-dark(#141619,#eceff2);
+  --mute:light-dark(#5b6470,#9aa4af);
+  --line:light-dark(#e2e0da,#2a3037);
+  --thumb:light-dark(#efece6,#22272c);
+  --paper:light-dark(#ffffff,#2b3137);
+  --red:#c8371e; --yel:#ffd84a; --grn:#2f8a4e; --blu:#2f5f9e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+header{padding:clamp(40px,7vw,80px) 0 clamp(24px,4vw,40px)}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(34px,5.5vw,56px);line-height:1.04;letter-spacing:-.02em;margin:8px 0 14px;font-weight:800;text-wrap:balance}
+header p{max-width:62ch;margin:0;color:var(--mute);font-size:18px}
+
+section{padding-bottom:clamp(40px,6vw,64px)}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:14px;margin-bottom:22px}
+.sec-head h2{margin:0;font-size:24px;font-weight:800}
+.sec-head span{color:var(--mute);font-size:15px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:clamp(16px,2.4vw,28px);list-style:none;margin:0;padding:0}
+.tile{position:relative;display:flex;flex-direction:column;height:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px rgb(0 0 0 / .35)}
+.thumb{aspect-ratio:16/10;background:var(--thumb);border-bottom:1px solid var(--line)}
+.thumb svg{display:block;width:100%;height:100%}
+.body{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--thumb);color:var(--mute)}
+.tile h3{margin:2px 0 0;font-size:20px;line-height:1.2;font-weight:800}
+.tile h3 a{text-decoration:none}
+.tile h3 a::after{content:"";position:absolute;inset:0}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+.go{margin-top:auto;padding-top:8px;font-weight:700;font-size:15px;color:var(--red)}
+.tile:hover .go{text-decoration:underline}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+
+/* Thumbnail-Farben, die mit dem Farbschema wechseln */
+.t-paper{fill:var(--paper)}
+.t-ink{fill:var(--ink)}
+.t-mute{fill:var(--mute)}
+.t-line{stroke:var(--line)}
+.t-stroke{stroke:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="kicker">Informatik</div>
+  <h1>Tools für den Unterricht</h1>
+  <p>Interaktive Werkzeuge und Lernspiele für den Informatikunterricht. Wähle eine Kachel, um das Tool zu öffnen – alles läuft direkt im Browser, ohne Anmeldung.</p>
+</div></header>
+
+<main class="wrap">
+
+  <!-- ===== Datenbanken modellieren =====
+       Neues Tool hinzufügen: einen <li class="tile"> kopieren, Link, Titel, Text und Tags anpassen. -->
+  <section aria-labelledby="db">
+    <div class="sec-head"><h2 id="db">Datenbanken modellieren</h2><span>2 Tools</span></div>
+    <ul class="grid">
+
+      <!-- KD-Editor Klasse 9 -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <defs><pattern id="karo1" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#4a7fc8" stroke-opacity=".22" stroke-width="1"/></pattern></defs>
+            <rect width="320" height="200" fill="url(#karo1)"/>
+            <rect x="30" y="44" width="104" height="92" rx="6" class="t-paper t-stroke" stroke-width="2"/>
+            <rect x="30" y="44" width="104" height="24" rx="6" fill="#2f5f9e"/><rect x="30" y="60" width="104" height="8" fill="#2f5f9e"/>
+            <text x="82" y="61" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Schüler</text>
+            <g class="t-mute"><rect x="40" y="80" width="64" height="6" rx="3"/><rect x="40" y="96" width="50" height="6" rx="3"/><rect x="40" y="112" width="72" height="6" rx="3"/></g>
+            <rect x="190" y="64" width="104" height="76" rx="6" class="t-paper t-stroke" stroke-width="2"/>
+            <rect x="190" y="64" width="104" height="24" rx="6" fill="#2f5f9e"/><rect x="190" y="80" width="104" height="8" fill="#2f5f9e"/>
+            <text x="242" y="81" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Klasse</text>
+            <g class="t-mute"><rect x="200" y="100" width="56" height="6" rx="3"/><rect x="200" y="116" width="70" height="6" rx="3"/></g>
+            <path d="M134 92 H190" class="t-stroke" stroke-width="2"/>
+            <text x="146" y="86" class="t-ink" font-size="11" font-weight="800">n</text>
+            <text x="180" y="86" class="t-ink" font-size="11" font-weight="800">1</text>
+            <text x="162" y="108" text-anchor="middle" class="t-mute" font-size="10" font-weight="700">besucht</text>
+            <rect x="30" y="156" width="72" height="26" rx="13" fill="#ffd84a"/>
+            <text x="66" y="173" text-anchor="middle" fill="#101418" font-size="12" font-weight="800">Kl. 9</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Klassendiagramm</span><span class="tag">Jgst. 9</span></div>
+          <h3><a href="Klassendiagramm-Editor--Klasse-9-Datenbanken.html">Klassendiagramm-Editor für Klasse 9</a></h3>
+          <p>Klassen mit Attributen und Datentypen auf Karopapier anlegen, Beziehungen mit Kardinalitäten verbinden und das Diagramm als Bild exportieren.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+      <!-- KD-Editor DB-Modellierung -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <defs><pattern id="karo2" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#4a7fc8" stroke-opacity=".22" stroke-width="1"/></pattern></defs>
+            <rect width="320" height="200" fill="url(#karo2)"/>
+            <!-- drei Klassen -->
+            <g>
+              <rect x="22" y="30" width="86" height="62" rx="6" class="t-paper t-stroke" stroke-width="2"/><rect x="22" y="30" width="86" height="20" rx="6" fill="#c8371e"/><rect x="22" y="44" width="86" height="6" fill="#c8371e"/>
+              <g class="t-mute"><rect x="30" y="60" width="54" height="5" rx="2.5"/><rect x="30" y="74" width="40" height="5" rx="2.5"/></g>
+              <rect x="22" y="122" width="86" height="56" rx="6" class="t-paper t-stroke" stroke-width="2"/><rect x="22" y="122" width="86" height="20" rx="6" fill="#c8371e"/><rect x="22" y="136" width="86" height="6" fill="#c8371e"/>
+              <g class="t-mute"><rect x="30" y="152" width="60" height="5" rx="2.5"/><rect x="30" y="164" width="44" height="5" rx="2.5"/></g>
+              <rect x="160" y="74" width="86" height="62" rx="6" class="t-paper t-stroke" stroke-width="2"/><rect x="160" y="74" width="86" height="20" rx="6" fill="#c8371e"/><rect x="160" y="88" width="86" height="6" fill="#c8371e"/>
+              <g class="t-mute"><rect x="168" y="104" width="50" height="5" rx="2.5"/><rect x="168" y="118" width="62" height="5" rx="2.5"/></g>
+            </g>
+            <path d="M108 61 H132 V100 H160" class="t-stroke" stroke-width="2" fill="none"/>
+            <path d="M108 150 H132 V112 H160" class="t-stroke" stroke-width="2" fill="none"/>
+            <!-- Datei speichern/öffnen -->
+            <g transform="translate(262 22)">
+              <rect width="40" height="44" rx="5" fill="#101418" stroke="var(--paper)" stroke-width="2"/>
+              <rect x="8" y="5" width="24" height="12" rx="2" fill="#eef1f4"/>
+              <rect x="8" y="26" width="24" height="12" rx="2" fill="#ffd84a"/>
+            </g>
+            <g transform="translate(262 150)">
+              <path d="M0 6h14l4 5h22v25H0z" fill="#e0a21c"/>
+              <path d="M0 14h40v22H0z" fill="#ffd84a"/>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Klassendiagramm</span><span class="tag">Speichern &amp; Öffnen</span></div>
+          <h3><a href="KD-Editor-DB-Modellierung.html">Klassendiagramm-Editor für Datenbank-Modellierung</a></h3>
+          <p>Der volle Editor für größere Modelle: Diagramme als Datei speichern und wieder öffnen, als PNG oder SVG exportieren und per JSON weitergeben.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- ===== Verschlüsselung & Sicherheit ===== -->
+  <section aria-labelledby="krypto">
+    <div class="sec-head"><h2 id="krypto">Verschlüsselung &amp; Sicherheit</h2><span>2 Tools</span></div>
+    <ul class="grid">
+
+      <!-- Asymmetrische Verschlüsselung -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <!-- Anna -> Box -> Tom -->
+            <g>
+              <circle cx="46" cy="84" r="16" fill="#e8c39e"/><path d="M30 82a16 16 0 0 1 32 0z" fill="#b5502a"/>
+              <rect x="28" y="104" width="36" height="52" rx="14" fill="#c8371e"/>
+              <text x="46" y="178" text-anchor="middle" class="t-ink" font-size="12" font-weight="800">Anna</text>
+              <circle cx="274" cy="84" r="16" fill="#c99a74"/><path d="M258 82a16 16 0 0 1 32 0z" fill="#3b2a20"/>
+              <rect x="256" y="104" width="36" height="52" rx="14" fill="#2f5f9e"/>
+              <text x="274" y="178" text-anchor="middle" class="t-ink" font-size="12" font-weight="800">Tom</text>
+            </g>
+            <path d="M80 124 H240" stroke="#4a7fc8" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <path d="M246 124l-10-6v12z" fill="#4a7fc8"/>
+            <!-- verschlossene Box -->
+            <rect x="126" y="96" width="68" height="54" rx="6" fill="#b07a45"/>
+            <rect x="126" y="96" width="68" height="14" rx="6" fill="#8a5a2e"/>
+            <path d="M150 116v-8a10 10 0 0 1 20 0v8" stroke="#101418" stroke-width="4" fill="none"/>
+            <rect x="146" y="114" width="28" height="22" rx="4" fill="#ffd84a"/>
+            <circle cx="160" cy="124" r="3" fill="#101418"/>
+            <!-- Schlüsselkarten -->
+            <g transform="translate(108 24) rotate(-6)">
+              <rect width="48" height="34" rx="5" fill="#ffd84a"/>
+              <circle cx="14" cy="17" r="6" fill="none" stroke="#101418" stroke-width="2.5"/><path d="M20 17h18m-6 0v6m5-6v4" stroke="#101418" stroke-width="2.5" fill="none"/>
+            </g>
+            <g transform="translate(166 22) rotate(5)">
+              <rect width="48" height="34" rx="5" fill="#101418" stroke="var(--paper)" stroke-width="2"/>
+              <circle cx="14" cy="17" r="6" fill="none" stroke="#ffd84a" stroke-width="2.5"/><path d="M20 17h18m-6 0v6m5-6v4" stroke="#ffd84a" stroke-width="2.5" fill="none"/>
+            </g>
+            <text x="132" y="74" text-anchor="middle" class="t-mute" font-size="9.5" font-weight="700">öffentlich</text>
+            <text x="190" y="74" text-anchor="middle" class="t-mute" font-size="9.5" font-weight="700">privat</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Kryptologie</span><span class="tag">Lernspiel</span></div>
+          <h3><a href="Asymmetrische-Verschluesselung.html">Asymmetrische Verschlüsselung: Anna schreibt Tom</a></h3>
+          <p>Nachricht schreiben, die richtige Schlüsselkarte einlegen und die Box losschicken: So wird spielerisch klar, wozu öffentlicher und privater Schlüssel da sind.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+      <!-- Man-in-the-Middle -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <g>
+              <circle cx="40" cy="92" r="15" fill="#e8c39e"/><path d="M25 90a15 15 0 0 1 30 0z" fill="#b5502a"/>
+              <rect x="23" y="111" width="34" height="48" rx="13" fill="#c8371e"/>
+              <text x="40" y="180" text-anchor="middle" class="t-ink" font-size="12" font-weight="800">Anna</text>
+              <circle cx="280" cy="92" r="15" fill="#c99a74"/><path d="M265 90a15 15 0 0 1 30 0z" fill="#3b2a20"/>
+              <rect x="263" y="111" width="34" height="48" rx="13" fill="#2f5f9e"/>
+              <text x="280" y="180" text-anchor="middle" class="t-ink" font-size="12" font-weight="800">Tom</text>
+              <!-- Eva in der Mitte -->
+              <circle cx="160" cy="72" r="17" fill="#e8c39e"/><path d="M143 70a17 17 0 0 1 34 0z" fill="#101418"/>
+              <rect x="146" y="67" width="28" height="8" rx="4" fill="#101418"/>
+              <rect x="141" y="93" width="38" height="56" rx="15" fill="#101418" stroke="var(--paper)" stroke-width="2"/>
+              <text x="160" y="170" text-anchor="middle" class="t-ink" font-size="12" font-weight="800">Eva</text>
+            </g>
+            <!-- Nachrichtenweg über Eva -->
+            <path d="M64 126 C96 126 110 110 134 110" stroke="#4a7fc8" stroke-width="2.5" fill="none" stroke-dasharray="6 5"/>
+            <path d="M186 110 C210 110 224 126 256 126" stroke="#c8371e" stroke-width="2.5" fill="none" stroke-dasharray="6 5"/>
+            <path d="M262 126l-10-6v12z" fill="#c8371e"/>
+            <!-- Brief, geöffnet -->
+            <g transform="translate(200 28)">
+              <rect width="46" height="32" rx="3" fill="#ffd84a"/>
+              <path d="M0 0l23 16 23-16" stroke="#101418" stroke-width="2" fill="none"/>
+            </g>
+            <g transform="translate(78 32)">
+              <rect width="46" height="32" rx="3" class="t-paper t-stroke" stroke-width="2"/>
+              <path d="M0 0l23 16 23-16" class="t-stroke" stroke-width="2" fill="none"/>
+            </g>
+            <text x="160" y="24" text-anchor="middle" fill="#c8371e" font-size="11" font-weight="800">liest mit</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Netzsicherheit</span><span class="tag">Lernspiel</span></div>
+          <h3><a href="Man-in-the-Middle-Angriff.html">Man-in-the-middle: Eva liest mit</a></h3>
+          <p>Anna will Tom eine geheime Nachricht schicken, doch alles läuft über Eva. Die sechs Schritte des Angriffs nachspielen und verstehen, wie Eva sich unbemerkt dazwischenschaltet.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- ===== Zahlensysteme ===== -->
+  <section aria-labelledby="zahl">
+    <div class="sec-head"><h2 id="zahl">Zahlensysteme</h2><span>1 Tool</span></div>
+    <ul class="grid">
+
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <g font-family="ui-monospace,monospace" font-weight="800" text-anchor="middle">
+              <rect x="24" y="30" width="80" height="54" rx="8" class="t-paper t-stroke" stroke-width="2"/>
+              <text x="64" y="66" class="t-ink" font-size="24">173</text>
+              <rect x="120" y="30" width="176" height="54" rx="8" fill="#101418"/>
+              <g font-size="19">
+                <text x="140" y="65" fill="#ffd84a">1</text><text x="160" y="65" fill="#eef1f4">0</text><text x="180" y="65" fill="#ffd84a">1</text><text x="200" y="65" fill="#eef1f4">0</text>
+                <text x="224" y="65" fill="#ffd84a">1</text><text x="244" y="65" fill="#ffd84a">1</text><text x="264" y="65" fill="#eef1f4">0</text><text x="284" y="65" fill="#ffd84a">1</text>
+              </g>
+              <path d="M212 40v34" stroke="#eef1f4" stroke-opacity=".35" stroke-width="1.5"/>
+              <rect x="160" y="128" width="96" height="48" rx="8" fill="#c8371e"/>
+              <text x="208" y="160" fill="#fff" font-size="24">AD</text>
+              <g class="t-mute" font-size="11"><text x="64" y="102">dezimal</text><text x="208" y="102">binär</text><text x="208" y="194">hex</text></g>
+            </g>
+            <!-- Pfeile -->
+            <path d="M106 57h10" class="t-stroke" stroke-width="2.5"/>
+            <path d="M168 86 L168 120" class="t-stroke" stroke-width="2"/><path d="M248 86 L248 120" class="t-stroke" stroke-width="2"/>
+            <path d="M164 116l4 8 4-8zM244 116l4 8 4-8z" class="t-ink"/>
+            <!-- Restwertverfahren -->
+            <g class="t-mute" font-size="11" font-weight="700" font-family="ui-monospace,monospace">
+              <text x="24" y="134">173 : 2 = 86 R 1</text><text x="24" y="152">86 : 2 = 43 R 0</text><text x="24" y="170">43 : 2 = 21 R 1</text>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Jgst. 11</span><span class="tag">Übung mit Rückmeldung</span></div>
+          <h3><a href="Zahlensystem-Werkstatt.html">Wie der Computer zählt: Dezimal, Binär, Hex</a></h3>
+          <p>Mit dem Restwertverfahren zwischen Dezimal-, Binär- und Hexadezimalzahlen umrechnen – erst ein Beispiel Schritt für Schritt, dann zufällige Aufgaben mit sofortiger Rückmeldung.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+</main>
+
+<footer><div class="wrap">Informatik · Tools für den Unterricht · <a href="https://github.com/fox-docs/tools">Quellcode auf GitHub</a></div></footer>
+
+</body>
+</html>
