@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digitales Unterschreiben – Anna unterschreibt</title>
+<meta name="claude:search" content="Interaktive Lern-App zum digitalen Unterschreiben (digitale Signatur) für den Informatikunterricht. Anna und Tom senden sich Nachrichten in einer roten Box, die mit dem privaten Schlüssel verschlossen (unterschrieben) und mit dem öffentlichen Schlüssel geöffnet (geprüft) wird; das Display wird grün. Eine Fälscherin Eva versucht, eine Nachricht im Namen von Anna unterzuschieben, und fliegt auf.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf5,#14161b);--ink:light-dark(#1d1f24,#eceef2);--mut:light-dark(#5b6170,#a9afbd);--pan:light-dark(#fff,#1f222a);--line:light-dark(#ecdfb4,#323641);--amber:#f6b400;--g:light-dark(#2f8a35,#6fcf74);--r:light-dark(#d23a3a,#ff7b7b);--blue:light-dark(#1f33c9,#8ea0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kalam,"Comic Sans MS",cursive;line-height:1.05;margin:0}
+.g{color:var(--g);font-weight:700}.r{color:var(--r);font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--amber);color:#1d1f24;padding:22px 0 18px}
+header h1{font-size:clamp(30px,4.6vw,48px)}
+header p{margin:6px 0 12px;max-width:72ch;font-size:17px}
+.miss{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.miss li{background:#fff7d6;border:2px solid #1d1f24;border-radius:999px;padding:5px 12px 5px 8px;font-size:14px;display:flex;gap:6px;align-items:flex-start;line-height:1.35}
+.miss li .g{color:#2f8a35}.miss li .r{color:#c62f2f}
+.miss li i{flex:none;width:18px;height:18px;border:2px solid #1d1f24;border-radius:50%;margin-top:1px;background:#fff}
+.miss li.ok{background:#1d1f24;color:#fff}.miss li.ok .g{color:#8be38f}.miss li.ok .r{color:#ff9a9a}
+.miss li.ok i{background:#6fcf74;border-color:#6fcf74}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.reset{background:#1d1f24;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px}
+</style>
+<header><div class="wrap">
+<h1>Anna unterschreibt digital</h1>
+<p>Beim digitalen Unterschreiben geht man <b>genau umgekehrt</b> vor: Der <span style="color:#b3261e;font-weight:700">private Schlüssel</span> verschließt – das ist die Unterschrift. Der <span style="color:#1f6b25;font-weight:700">öffentliche Schlüssel</span> öffnet – das ist die Überprüfung. Karten kannst du <b>ziehen</b> oder <b>antippen</b> und dann ein gestricheltes Feld antippen.</p>
+<ul class="miss" id="miss"></ul>
+<div class="hrow"><span id="prog" style="font-weight:700"></span><button class="reset" id="reset">Alles zurücksetzen</button></div>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);gap:20px;padding:24px 16px 32px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.stage{grid-template-columns:minmax(0,1fr)}}
+.person{display:flex;flex-direction:column;align-items:center;gap:12px}
+.person h2{font-size:30px}
+.phone{width:min(330px,100%);background:#1b1d22;border-radius:38px;padding:12px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.screen{position:relative;background:#eef2f7;border-radius:28px;height:590px;display:flex;flex-direction:column;overflow:hidden;color:#1d1f24}
+.bar{display:flex;justify-content:space-between;font-size:12px;padding:8px 20px 2px;background:#1f3b73;color:#fff}
+.top{display:flex;gap:10px;align-items:center;background:#1f3b73;color:#fff;padding:6px 14px 10px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#f6b400;color:#1d1f24}
+.top b{display:block;line-height:1.1}.top small{font-size:12px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.empty{margin:auto;text-align:center;color:#6a7080;font-size:14px;padding:0 20px}
+.msg{max-width:86%;border-radius:14px;padding:8px 10px;font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:center;border:0;text-align:left;color:inherit}
+.msg p{margin:0;overflow-wrap:anywhere}
+.msg small{display:block;font-size:12px;color:#5b6170;margin-top:2px}
+.msg.out{align-self:flex-end;background:#d8f2d0}
+.msg.in{align-self:flex-start;background:#fff}
+.msg.lockd{flex-direction:column;align-items:flex-start;outline:2px solid transparent}
+.msg.lockd.sel{outline-color:#f6b400;box-shadow:0 0 0 4px rgba(246,180,0,.3)}
+.msg.fake{background:#ffe3e3}
+.msg.real small.ok{color:#1f6b25;font-weight:700}
+.msg.fake small{color:#a51f1f;font-weight:700}
+.msg code{font-size:11px;color:#1f6b25;word-break:break-all}
+.msg .bx{flex:none}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.06)}100%{transform:none}}
+.dock{background:#fff;border-top:1px solid #d5dbe5;padding:8px 10px 10px}
+.dock h3{font-family:inherit;font-size:13px;color:#5b6170;font-weight:700;margin:0 0 4px}
+.row{display:flex;align-items:center;gap:6px}
+.plus{font-family:Kalam,cursive;font-size:28px;color:#1f33c9;font-weight:700;line-height:1}
+textarea{width:100%;font:16px/1.3 "Atkinson Hyperlegible",sans-serif;border:1px solid #c5ccd8;border-radius:12px;padding:8px 10px;resize:none;background:#f7f9fc;color:#1d1f24}
+.send{flex:1;min-height:44px;border:0;border-radius:12px;background:#1f3b73;color:#fff;font-weight:700;font-size:14px;line-height:1.15;padding:4px 8px}
+.send:disabled{background:#aab3c4;cursor:default}
+.toast{position:absolute;left:10px;right:10px;top:96px;background:#1d1f24;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:3}
+.toast.on{opacity:1;transform:none}
+.toast.bad{background:#a51f1f}.toast.ok{background:#22682a}
+.toast .g{color:#9df0a0}.toast .r{color:#ffc2c2}
+</style>
+<style>
+.card{position:relative;width:112px;height:72px;border-radius:8px;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;color:#1d1f24}
+.card.pub{background:#5aa35c}.card.priv{background:#f06262}
+.card i{position:absolute;left:0;right:0;top:9px;height:11px;background:repeating-linear-gradient(115deg,#3a3a3a 0 9px,#8a8a8a 9px 13px)}
+.card b{position:absolute;left:0;right:0;top:26px;height:22px;background:#dadada;color:#1f33c9;font:400 15px/22px Kalam,cursive;text-align:center}
+.card.priv b{letter-spacing:.06em}
+.card span{position:absolute;left:8px;bottom:3px;font-size:12px;font-weight:700;color:#fff}
+.card::after{content:"";position:absolute;right:6px;top:3px;width:6px;height:6px;border-radius:50%;background:#fff}
+.card.picked{transform:translateY(-6px) rotate(-3deg);box-shadow:0 0 0 3px #f6b400,0 8px 14px rgba(0,0,0,.3)}
+.card.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-6deg) scale(1.05);opacity:.92}
+.card.st{cursor:default;touch-action:auto}
+.slot{width:118px;height:78px;flex:none;border:2.5px dashed #8b93a5;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:12px;line-height:1.2;color:#5b6170;padding:4px;background:#f7f9fc;cursor:pointer}
+.slot .card{cursor:pointer}
+body.picking .slot{border-color:#f6b400;background:#fff8dc;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 5px rgba(246,180,0,.35)}}
+.shake{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.wallet{width:min(354px,100%);background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:10px 12px 12px}
+.wallet h3{font-size:20px;margin-bottom:6px}
+.wallet .cards,.cards{display:flex;flex-wrap:wrap;gap:10px}
+.wallet .cap{font-size:13px;color:var(--mut);margin:6px 0 0}
+</style>
+<main class="stage">
+  <section class="person" id="p-anna"></section>
+  <section class="mid">
+    <style>
+    .mid{display:flex;flex-direction:column;gap:16px;padding-top:44px}
+    @media(max-width:1020px){.mid{padding-top:0}}
+    .lane{position:relative;height:96px;background:var(--pan);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+    .lane::before{content:"";position:absolute;left:14px;right:14px;top:58px;border-top:3px dashed var(--mut)}
+    .lane span{position:absolute;left:0;right:0;top:6px;text-align:center;font-family:Kalam,cursive;font-size:19px}
+    .fly{position:absolute;top:30px;left:0}
+    .cloud{background:#c9def1;color:#1d1f24;border-radius:46% 54% 50% 50%/60% 55% 45% 40%;padding:26px 28px;font-family:Kalam,cursive;font-size:18px;line-height:1.35;text-align:center}
+    .cloud .g{color:#2f8a35}.cloud .r{color:#d23a3a}
+    .eva{background:var(--pan);border:2px solid var(--line);border-radius:16px;padding:12px}
+    .eva h3{font-size:22px}
+    .eva p{margin:4px 0 8px;font-size:14px;color:var(--mut)}
+    .eva .row{flex-wrap:wrap;margin:8px 0}
+    .eva .send{background:#7a2b2b}
+    .eva .send:disabled{background:#b9a5a5}
+    </style>
+    <div class="lane" id="lane"><span>Internet</span></div>
+    <div class="cloud" id="hint"></div>
+    <div class="eva">
+      <h3>Eva, die Fälscherin</h3>
+      <p>Eva will Tom eine Nachricht unterschieben, die angeblich von Anna kommt. Sie kennt alle öffentlichen Schlüssel – Annas privaten Schlüssel hat sie aber nicht.</p>
+      <textarea id="ta-eva" rows="2" maxlength="200"></textarea>
+      <div class="row"><span id="pv-eva"></span><span class="plus">+</span><div class="slot" data-slot="sign" data-who="eva" tabindex="0" id="lk-eva"></div></div>
+      <div class="row"><button class="send" id="send-eva">Unterschreiben &amp; als „Anna“ an Tom senden</button></div>
+      <div class="cards" id="w-eva"></div>
+    </div>
+  </section>
+  <section class="person" id="p-tom"></section>
+</main>
+
+<style>
+.rules{background:var(--pan);border-top:6px solid var(--amber);border-bottom:6px solid var(--amber);padding:28px 0}
+.rules h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 8px}
+.rules h3{font-size:24px;margin:22px 0 8px;font-weight:400}
+.rules p{max-width:72ch;margin:0 0 10px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.eq .plus,.eq .arr{font-family:Kalam,cursive;font-size:40px;color:var(--blue);font-weight:700}
+.eq .note{flex:1 1 260px;background:#c9def1;color:#1d1f24;border-radius:40px;padding:14px 22px;font-family:Kalam,cursive;font-size:17px;line-height:1.35}
+.eq .note .g{color:#2f8a35}.eq .note .r{color:#d23a3a}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-top:8px}
+.vs div{border-radius:20px;padding:14px 18px;border:2px solid var(--line)}
+.vs h4{margin:0 0 4px;font:700 20px/1.1 Kalam,cursive}
+.sum{margin-top:22px;background:var(--amber);color:#1d1f24;border-radius:16px;padding:14px 18px;font-size:17px;max-width:80ch}
+.think{padding:28px 0 48px}
+.think h3{font-size:26px;margin-bottom:6px}
+.think p{max-width:72ch;margin:0}
+</style>
+<section class="rules"><div class="wrap">
+<h2>Öffentlicher und privater Schlüssel – Teil 2</h2>
+<p>Wir wissen bereits: Mit dem <span class="g">öffentlichen Schlüssel</span> kann man eine Nachricht <b>VER</b>schlüsseln, und nur der zugehörige <span class="r">private Schlüssel</span> des Schlüsselpaars kann sie wieder <b>ENT</b>schlüsseln. Beim digitalen Unterschreiben geht man <b>genau umgekehrt</b> vor.</p>
+<div class="vs">
+<div><h4 class="r">Privater Schlüssel = Unterschrift</h4>Der private Schlüssel wird genutzt, um eine Nachricht zu VERschlüsseln. Da <i>nur der Besitzer</i> den privaten Schlüssel hat, kann das Verschlüsseln als „Unterschrift“ angesehen werden.</div>
+<div><h4 class="g">Öffentlicher Schlüssel = Überprüfung</h4>Der öffentliche Schlüssel wird genutzt, um die Nachricht wieder zu ENTschlüsseln. Das gilt als „Überprüfung der Unterschrift“: Mit dem öffentlichen Schlüssel lässt sich nur etwas entschlüsseln, das vorher mit dem passenden privaten Schlüssel verschlüsselt wurde.</div>
+</div>
+<h3>Verschlüsselung der Nachricht mit dem privaten Schlüssel</h3>
+<div class="eq" id="eq1"></div>
+<h3>Entschlüsselung der Nachricht mit dem passenden öffentlichen Schlüssel</h3>
+<div class="eq" id="eq2"></div>
+<p class="sum"><b>Zusammengefasst:</b> Für die Ver- und Entschlüsselung braucht man immer ein zusammengehörendes Schlüsselpaar. Wird mit dem einen Schlüssel des Paars verschlüsselt, kann nur mit dem anderen Schlüssel des Paars entschlüsselt werden.</p>
+</div></section>
+<section class="think"><div class="wrap">
+<h3>Zum Nachdenken</h3>
+<p>Annas öffentlichen Schlüssel kennt jeder – auch Eva. Was bedeutet das für eine Nachricht, die Anna nur unterschrieben hat? Ist sie damit auch geheim?</p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const N={anna:'Anna',tom:'Tom',eva:'Eva'},G={anna:'Annas',tom:'Toms',eva:'Evas'},O={anna:'tom',tom:'anna'};
+const own=k=>k.split('-')[0],typ=k=>k.split('-')[1];
+const W={anna:['anna-priv','anna-pub','tom-pub'],tom:['tom-priv','tom-pub','anna-pub'],eva:['eva-priv','eva-pub','anna-pub','tom-pub']};
+const ADJ={nom:['öffentlicher','privater'],akk:['öffentlichen','privaten'],dat:['öffentlichem','privatem']};
+const kn=(k,c='nom')=>`<span class="${typ(k)==='pub'?'g':'r'}">${G[own(k)]} ${ADJ[c][typ(k)==='pub'?0:1]} Schlüssel</span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=[
+ ['m1','Anna unterschreibt mit ihrem <span class="r">privaten Schlüssel</span> und sendet'],
+ ['m2','Tom prüft Annas Unterschrift mit <span class="g">Annas öffentlichem Schlüssel</span>'],
+ ['m3','Eva fälscht eine Nachricht „von Anna“'],
+ ['m4','Tom prüft Evas Fälschung und entlarvt sie'],
+ ['m5','Tom unterschreibt eine Antwort an Anna'],
+ ['m6','Anna prüft Toms Unterschrift']];
+const DRAFT={anna:'Hey Tom, treffen wir uns morgen um halb 8 vor dem Kino?',tom:'',eva:'Hey Tom, das Kino fällt aus. Ich komme nicht. Anna'};
+let S;
+const fresh=()=>({n:0,msgs:[],done:{},anna:{key:null,sel:null},tom:{key:null,sel:null},eva:{key:null}});
+
+/* box: state 'open' | 'priv' (grünes Display) */
+const box=(st,w=80,paper=false)=>{const lk=st!=='open',c=lk?'#138a2a':'#2236d6';return `<svg width="${w}" viewBox="0 0 120 82" aria-hidden="true"><rect x="4" y="4" width="112" height="20" rx="7" fill="#c62828"/><rect x="4" y="22" width="112" height="56" rx="6" fill="#e53935" stroke="#9a1010" stroke-width="2"/><rect x="4" y="22" width="112" height="4" fill="#9a1010" opacity=".5"/><rect x="34" y="16" width="9" height="12" rx="2" fill="#eee"/>${paper&&lk?'<rect x="14" y="40" width="40" height="24" rx="3" fill="#b71c1c" opacity=".55"/>':''}<rect x="66" y="30" width="44" height="30" rx="4" fill="#111"/><rect x="70" y="33" width="36" height="24" rx="2" fill="${lk?'#c9f2c9':'#dde4ff'}"/><rect x="81" y="44" width="14" height="10" rx="1.5" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M84 44v-4a4 4 0 0 1 8 0${lk?'v4':'v-1'}" transform="${lk?'':'translate(6 -2)'}" fill="none" stroke="${c}" stroke-width="2.2"/><rect x="80" y="62" width="16" height="14" rx="3" fill="#222"/><rect x="86" y="66" width="4" height="7" rx="1" fill="#555"/></svg>`};
+const paperSVG=(w=90)=>`<svg width="${w}" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 10 Q30 2 60 8 T114 6 L110 30 Q116 46 108 62 Q80 68 50 62 T6 64 Q12 44 4 30 Z" fill="#ead7a4" stroke="#a37c3b" stroke-width="2"/><text x="60" y="42" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="17" fill="#3a2a10">Nachricht</text></svg>`;
+const card=(k,h,st)=>`<div class="card ${typ(k)}${st?' st':''}" ${st?'':`data-key="${k}" data-holder="${h}" tabindex="0" role="button"`} aria-label="${G[own(k)]} ${typ(k)==='pub'?'öffentlicher':'privater'} Schlüssel"><i></i><b>${typ(k)==='pub'?'Öffentlich':'PRIVAT'}</b><span>${N[own(k)]}</span></div>`;
+function cipher(t){let h=2166136261;for(const c of t+Date.now())h=Math.imul(h^c.charCodeAt(0),16777619);const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789+/#%&';let s='';const n=Math.max(16,Math.round(t.length*1.4));for(let i=0;i<n;i++){h=Math.imul(h^(h>>>13),1274126177);h^=i*2654435761;s+=A[(h>>>0)%A.length]}return s}
+
+/* skeleton */
+for(const w of ['anna','tom']){
+ $('#p-'+w).innerHTML=`<h2>${G[w]} Handy</h2>
+ <div class="phone"><div class="screen">
+  <div class="bar"><span>8:15</span><span>5G ▮▮▮</span></div>
+  <div class="top"><div class="av">${N[O[w]][0]}</div><div><b>${N[O[w]]}</b><small>Nachrichten digital unterschrieben</small></div></div>
+  <div class="chat" id="chat-${w}"></div>
+  <div class="dock" id="open-${w}" hidden></div>
+  <div class="dock"><h3>Neue Nachricht an ${N[O[w]]}</h3>
+   <textarea id="ta-${w}" rows="2" maxlength="200" placeholder="Nachricht an ${N[O[w]]} …"></textarea>
+   <div class="row" style="margin-top:6px"><span id="pv-${w}"></span><span class="plus">+</span><div class="slot" data-slot="sign" data-who="${w}" tabindex="0" id="lk-${w}"></div></div>
+   <div class="row" style="margin-top:6px"><button class="send" id="send-${w}">Unterschreiben &amp; senden</button></div>
+  </div>
+  <div class="toast" id="toast-${w}"></div>
+ </div></div>
+ <div class="wallet"><h3>${G[w]} Schlüsselbund</h3><div class="cards">${W[w].map(k=>card(k,w)).join('')}</div>
+ <p class="cap">Den <span class="r">privaten</span> Schlüssel hat nur ${N[w]}. ${G[O[w]]} <span class="g">öffentlichen</span> Schlüssel darf jeder haben.</p></div>`;
+}
+$('#w-eva').innerHTML=W.eva.map(k=>card(k,'eva')).join('');
+$('#eq1').innerHTML=box('open',120)+'<span class="plus">+</span>'+card('anna-priv',0,1)+'<span class="plus">+</span>'+paperSVG(100)+'<span class="arr">⇒</span>'+box('priv',120,true)+'<div class="note">Die Nachricht wurde mit dem <span class="r">privaten Schlüssel</span> verschlüsselt. Für die Entschlüsselung benötigt man den <span class="g">öffentlichen Schlüssel</span>. Das erkennt man am <span class="g">grünen Display</span> auf der Box.</div>';
+$('#eq2').innerHTML=box('priv',120,true)+'<span class="plus">+</span>'+card('anna-pub',0,1)+'<span class="arr">⇒</span>'+box('open',120)+'<span class="plus">+</span>'+paperSVG(100);
+
+/* render */
+const incoming=w=>S.msgs.filter(m=>m.to===w&&m.arrived);
+function render(){
+ for(const w of ['anna','tom']){
+  const st=S[w],inc=incoming(w).filter(m=>!m.open&&!m.fake);
+  if(!inc.some(m=>m.id===st.sel))st.sel=inc.length?inc[inc.length-1].id:null;
+  const list=S.msgs.filter(m=>m.from===w||(m.to===w&&m.arrived));
+  const chat=$('#chat-'+w);
+  chat.innerHTML=list.length?list.map(m=>{
+   if(m.from===w)return `<div class="msg out"><span class="bx">${box('priv',52,true)}</span><div><p>${esc(m.text)}</p><small>unterschrieben mit ${kn(m.key,'dat')}</small></div></div>`;
+   const cl=N[m.claim];
+   if(m.open)return `<div class="msg in real${m.fresh?' pop':''}"><span class="bx">${box('open',52)}</span><div><p>${esc(m.text)}</p><small class="ok">✓ Unterschrift echt – stammt wirklich von ${cl}</small></div></div>`;
+   if(m.fake)return `<div class="msg in fake lockd${m.fresh?' pop':''}">${box('priv',80,true)}<code>${esc(m.c)}</code><small>✗ Fälschung! Passt nicht zu ${kn(m.claim+'-pub','dat')} – stammt nicht von ${cl}.</small></div>`;
+   return `<button class="msg in lockd${m.id===st.sel?' sel':''}" data-msg="${m.id}" data-who="${w}">${box('priv',80,true)}<code>${esc(m.c)}</code><small>Unterschriebene Nachricht von „${cl}“${inc.length>1?' – antippen zum Auswählen':''}</small></button>`;
+  }).join(''):`<div class="empty">Noch keine Nachrichten.<br>${w==='anna'?'Schreib Tom etwas und unterschreibe es!':'Warte auf Annas Nachricht – oder schreib selbst.'}</div>`;
+  S.msgs.forEach(m=>m.fresh=false);
+  chat.scrollTop=chat.scrollHeight;
+  const od=$('#open-'+w);od.hidden=!st.sel;
+  if(st.sel)od.innerHTML=`<h3>Unterschrift prüfen – Schlüssel einlegen</h3><div class="row">${box('priv',70,true)}<span class="plus">+</span><div class="slot" data-slot="check" data-who="${w}" tabindex="0">Schlüssel zum Prüfen hier ablegen</div></div>`;
+ }
+ for(const w of ['anna','tom','eva'])comp(w);
+ $('#miss').innerHTML=M.map(([id,t])=>`<li class="${S.done[id]?'ok':''}"><i></i><span>${t}</span></li>`).join('');
+ const d=Object.keys(S.done).length;$('#prog').textContent=d===M.length?'Alle Aufträge geschafft – stark!':`${d} von ${M.length} Aufträgen erledigt`;
+}
+function comp(w){
+ const t=$('#ta-'+w).value.trim(),st=S[w];
+ $('#pv-'+w).innerHTML=`<span style="display:inline-flex;align-items:center">${box('open',62)}${t?paperSVG(46):''}</span>`;
+ $('#lk-'+w).innerHTML=st.key?card(st.key,w,1):'Schlüssel zum Unterschreiben hier ablegen';
+ $('#send-'+w).disabled=!(t&&st.key);
+}
+
+/* feedback */
+const timers={};
+function toast(w,html,tone){if(w==='eva'){hint(html);return}const el=$('#toast-'+w);el.innerHTML=html;el.className='toast on '+(tone||'');clearTimeout(timers[w]);timers[w]=setTimeout(()=>el.className='toast',4500)}
+const hint=h=>$('#hint').innerHTML=h;
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+const done=id=>S.done[id]=1;
+
+/* actions */
+function act(kind,who,key,holder,slot){
+ if(holder!==who){shake(slot);toast(who,`${N[who]} besitzt diese Karte nicht. Jede Person kann nur Schlüssel aus ihrem eigenen Schlüsselbund benutzen.`,'bad');return}
+ const t=typ(key);
+ if(kind==='sign'){
+  if(t==='pub'){shake(slot);toast(who,`Mit einem <span class="g">öffentlichen Schlüssel</span> kann man nicht unterschreiben – den hat ja jeder! Unterschreiben kann nur der Besitzer des <span class="r">privaten Schlüssels</span>.`,'bad');return}
+  S[who].key=key;comp(who);
+  toast(who,who==='eva'?`Eva hat nur ihren <b>eigenen</b> privaten Schlüssel. Mal sehen, ob Tom das merkt …`:`${kn(key)} liegt bereit. Jetzt „Unterschreiben &amp; senden“.`);
+  if(who==='eva')hint(`Eva unterschreibt mit ${kn('eva-priv','dat')}. Annas privaten Schlüssel hat nur Anna – den kann Eva nicht benutzen.`);
+  return}
+ /* check */
+ const m=S.msgs.find(x=>x.id===S[who].sel);if(!m)return;
+ if(t==='priv'){shake(slot);toast(who,`Zum Prüfen einer Unterschrift braucht man den <span class="g">öffentlichen Schlüssel</span> des Absenders – nicht den eigenen privaten.`,'bad');return}
+ const signer=own(m.key);
+ if(own(key)===signer){
+  m.open=true;m.fresh=true;S[who].sel=null;done(who==='tom'?'m2':'m6');render();
+  toast(who,`Geöffnet! Die Unterschrift ist echt.`,'ok');
+  hint(`${kn(key)} öffnet nur, was vorher mit ${kn(m.key,'dat')} verschlossen wurde. Den hat nur ${N[signer]} – also stammt die Nachricht sicher von ${N[signer]}.${who==='tom'&&!S.done.m5?' Jetzt kann Tom unterschrieben antworten.':''}`);
+  return}
+ if(m.claim!==signer&&own(key)===m.claim){
+  m.fake=true;m.fresh=true;done('m4');render();
+  toast(who,`Fälschung entlarvt! ${kn(key)} passt nicht.`,'bad');
+  hint(`${kn(key)} öffnet nur, was mit ${kn(m.claim+'-priv','dat')} unterschrieben wurde. Diese Box geht damit nicht auf – also hat <b>nicht ${N[m.claim]}</b> unterschrieben. Eva konnte Annas Unterschrift nicht fälschen!`);
+  return}
+ shake(slot);toast(who,`Passt nicht! Die Nachricht kommt angeblich von ${N[m.claim]}. Zum Prüfen brauchst du den öffentlichen Schlüssel des <b>Absenders</b>.`,'bad');
+}
+function send(w){
+ const ta=$('#ta-'+w),t=ta.value.trim(),st=S[w];
+ if(!t||!st.key)return;
+ const to=w==='eva'?'tom':O[w],claim=w==='eva'?'anna':w;
+ const m={id:++S.n,from:w,claim,to,text:t,key:st.key,c:cipher(t),arrived:false};
+ S.msgs.push(m);ta.value='';st.key=null;
+ if(w==='anna')done('m1');if(w==='tom')done('m5');if(w==='eva')done('m3');
+ hint(w==='eva'
+  ?`Eva schickt ihre Fälschung „von Anna“ an Tom. Das Display ist grün – sieht aus wie eine Unterschrift. Kann Tom sie prüfen?`
+  :`${N[w]} hat die Nachricht mit ${kn(m.key,'dat')} verschlüsselt – das ist die Unterschrift. Zum Prüfen braucht ${N[to]} ${kn(w+'-pub','akk')}. Das <span class="g">grüne Display</span> zeigt: mit privatem Schlüssel verschlossen.`);
+ render();
+ fly(w,()=>{m.arrived=true;render();toast(to,`Neue unterschriebene Nachricht von ${N[claim]}!`)});
+}
+function fly(w,cb){
+ const lane=$('#lane'),f=document.createElement('div');f.className='fly';f.innerHTML=box('priv',56,true);lane.append(f);
+ const d=lane.clientWidth-60,a=w==='anna'?[4,d]:w==='tom'?[d,4]:[d/2,d];
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!f.animate){f.remove();cb();return}
+ f.animate([{transform:`translateX(${a[0]}px)`},{transform:`translateX(${(a[0]+a[1])/2}px) translateY(-14px)`},{transform:`translateX(${a[1]}px)`}],{duration:1300,easing:'ease-in-out'}).onfinish=()=>{f.remove();cb()};
+}
+
+/* picking & dragging */
+let sel=null,drag=null;
+function pick(c){unpick();sel={key:c.dataset.key,holder:c.dataset.holder,c};c.classList.add('picked');document.body.classList.add('picking')}
+function unpick(){if(sel)sel.c.classList.remove('picked');sel=null;document.body.classList.remove('picking')}
+function drop(slot){if(!sel)return false;const {key,holder}=sel;unpick();act(slot.dataset.slot,slot.dataset.who,key,holder,slot);return true}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.card[data-key]');if(!c)return;drag={c,x:e.clientX,y:e.clientY,g:null}});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.g=drag.c.cloneNode(true);drag.g.classList.add('ghost');drag.g.classList.remove('picked');document.body.append(drag.g);pick(drag.c)}if(drag.g){drag.g.style.left=e.clientX-56+'px';drag.g.style.top=e.clientY-36+'px'}});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.g){d.g.remove();const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');if(!s||!drop(s))unpick()}else{sel&&sel.c===d.c?unpick():pick(d.c)}});
+document.addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=null;unpick()});
+document.addEventListener('click',e=>{
+ if(e.target.closest('.card[data-key]'))return;
+ const s=e.target.closest('[data-slot]');
+ if(s){const w=s.dataset.who;if(sel)drop(s);else if(s.dataset.slot==='sign'&&S[w].key){S[w].key=null;comp(w)}else toast(w,'Wähle zuerst eine Schlüsselkarte aus dem passenden Schlüsselbund (antippen oder ziehen).');return}
+ const m=e.target.closest('[data-msg]');if(m){S[m.dataset.who].sel=+m.dataset.msg;render();return}
+ if(sel&&!e.target.closest('.wallet,.eva'))unpick();
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest?.('.card[data-key]'),s=e.target.closest?.('[data-slot]');if(c){e.preventDefault();sel&&sel.c===c?unpick():pick(c)}else if(s){e.preventDefault();s.click()}});
+for(const w of ['anna','tom','eva']){$('#ta-'+w).addEventListener('input',()=>comp(w));$('#send-'+w).addEventListener('click',()=>send(w))}
+function reset(){S=fresh();for(const w in DRAFT)$('#ta-'+w).value=DRAFT[w];hint('Tipp: Anna will Tom zeigen, dass die Nachricht <b>wirklich von ihr</b> kommt. Mit welchem Schlüssel muss sie unterschreiben?');unpick();render()}
+$('#reset').addEventListener('click',reset);
+reset();
+}
+</script>
+</body>
+</html>
